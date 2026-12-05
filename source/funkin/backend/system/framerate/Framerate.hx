@@ -28,7 +28,7 @@ class Framerate extends Sprite {
 	public static var statsInfo:StatsInfo;
 	#end
 
-	public static var defaultFontName(default, never):String = #if windows '${Sys.getEnv("windir")}\\Fonts\\consola.ttf' #else "_typewriter" #end;
+	public static var defaultFontName(default, never):String = "assets/fonts/consola.ttf";
 
 	public static var fontName:String = defaultFontName;
 
