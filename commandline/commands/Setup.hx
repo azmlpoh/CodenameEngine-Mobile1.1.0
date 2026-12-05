@@ -270,9 +270,10 @@ class Setup {
 								}
 								Sys.setCwd(devPath + dir);
 							} else if(FileSystem.exists(libPrefix + '/.current')) {
-								final version = StringTools.replace(File.getContent(libPrefix + '/.current'), ".", ",");
+								final rawVersion = StringTools.trim(File.getContent(libPrefix + '/.current'));
+								final version = FileSystem.exists(libPrefix + '/$rawVersion') ? rawVersion : StringTools.replace(rawVersion, ".", ",");
 								if(!FileSystem.exists(libPrefix + '/$version')) {
-									Sys.println('Cannot find version $version of $lib');
+									Sys.println('Cannot find version $rawVersion of $lib');
 									Sys.setCwd(oldCwd);
 									continue;
 								}
