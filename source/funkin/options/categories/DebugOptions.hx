@@ -24,7 +24,7 @@ class DebugOptions extends TreeMenuScreen {
 		add(new Checkbox(getNameID("charterAutoSavesSeparateFolder"), getDescID("charterAutoSavesSeparateFolder"), "charterAutoSavesSeparateFolder"));
 		add(new Checkbox(getNameID("songOffsetAffectEditors"), getDescID("songOffsetAffectEditors"), "songOffsetAffectEditors"));
 		add(new Checkbox(getNameID("legacyModMenuNames"), getDescID("legacyModMenuNames"), "legacyModMenuNames"));
-		#if (cpp && (windows || mac || linux))
+		#if (cpp && (windows || mac || linux || mobile))
 		add(new Checkbox(getNameID("legacyMemoryCounter"), getDescID("legacyMemoryCounter"), "legacyMemoryCounter"));
 		#end
 		#if IMGUI_ENABLED
