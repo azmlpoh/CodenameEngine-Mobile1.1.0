@@ -1,6 +1,7 @@
 package funkin.backend.utils.native;
 
 #if android
+@:cppFileCode("#include <stdio.h>\n#include <time.h>")
 class Android
 {
 	@:functionCode('
