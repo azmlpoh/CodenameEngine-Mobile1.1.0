@@ -161,8 +161,8 @@ class Framerate extends Sprite {
 		super.__enterFrame(t);
 		bgSprite.alpha = debugAlpha * 0.5;
 
-		x = Math.round(#if mobile FlxG.game.x + #end 10 + offset.x * FlxG.scaleMode.scale.x);
-		y = Math.round(#if mobile FlxG.game.y + #end 2 + offset.y * FlxG.scaleMode.scale.y);
+		x = #if mobile FlxG.game.x + #end 10 + offset.x;
+		y = #if mobile FlxG.game.y + #end 2 + offset.y;
 
 		if (fpsCounter.contentDirty || memoryCounter.contentDirty #if SHOW_BUILD_ON_FPS || codenameBuildField.contentDirty #end) {
 			#if SHOW_BUILD_ON_FPS
