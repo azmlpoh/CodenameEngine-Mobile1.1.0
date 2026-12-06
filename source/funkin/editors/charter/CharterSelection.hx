@@ -17,6 +17,8 @@ class CharterSelection extends EditorTreeMenu {
 		DiscordUtil.call("onEditorTreeLoaded", ["Chart Editor"]);
 		addMenu(new CharterSelectionScreen());
 		bgType = 'charter';
+		addTouchPad('UP_DOWN', 'A_B');
+		addTouchPadCamera();
 	}
 }
 
