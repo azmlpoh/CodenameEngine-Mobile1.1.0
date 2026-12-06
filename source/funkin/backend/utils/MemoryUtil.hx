@@ -133,7 +133,7 @@ final class MemoryUtil {
 		return funkin.backend.utils.native.Windows.getCurrentProcessMemory();
 		#elseif (cpp && mac)
 		return funkin.backend.utils.native.Mac.getCurrentProcessMemory();
-		#elseif (cpp && (linux || android))
+		#elseif (cpp && linux)
 		return funkin.backend.utils.native.Linux.getCurrentProcessMemory();
 		#else
 		return currentMemUsage();
