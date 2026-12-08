@@ -80,7 +80,18 @@ class Flags {
 	 */
 	public static var SOUND_EXTS:Array<String> = [#if web "mp3", "ogg", #else "ogg", "mp3", #end "flac", "opus", "wav"];
 	public static var VIDEO_EXTS:Array<String> = ["mp4", "webm", "mkv", "mov"]; // is there any more? // yes frakits
-	public static var IMAGE_EXTS:Array<String> = ["png", "jpg", "jpeg"]; // TODO: Add more after another lime rebases for SDLImage
+	/**
+	 * Preferred file extensions for images, in lookup order.
+	 *
+	 * `astc` is last on purpose: when both `foo.png` and `foo.astc` exist the png path
+	 * wins here, and OpenFL's `Assets.getBitmapData("foo.png")` then transparently loads
+	 * the `foo.astc` sibling as a GPU compressed texture (no png decode). Listing it also
+	 * makes astc-only assets resolvable through `Paths.image`.
+	 *
+	 * Compile with `-D NO_ASTC` to ignore compressed textures entirely.
+	 */
+	public static var IMAGE_EXTS:Array<String> = ["png", "jpg", "jpeg"#if !NO_ASTC, "astc"#end];
+
 
 	// DEPRECATED (Remove these later probably 5 API VERSION)
 	@:lazy public static var SOUND_EXT:Null<String> = null;
@@ -356,6 +367,11 @@ class Flags {
 	}
 
 	private static function loadPost() {
+		#if NO_ASTC
+		// Compile-time escape hatch: ignore `.astc` siblings entirely and always decode
+		// the plain image (useful when a compressed texture renders incorrectly).
+		openfl.utils.Assets.allowCompressedTextures = false;
+		#end
 		if (MOD_API_VERSION == null) MOD_API_VERSION = CURRENT_API_VERSION;
 		if (WINDOW_TITLE_USE_MOD_NAME == null) WINDOW_TITLE_USE_MOD_NAME = !overridenFlags.exists('TITLE') && overridenFlags.exists('MOD_NAME');
 		if (DEFAULT_GLSL_VERSION == null) DEFAULT_GLSL_VERSION = openfl.utils.GLSLSourceAssembler.getDefaultVersion();
