@@ -4,6 +4,7 @@ import haxe.io.Path;
 import haxe.Exception;
 
 import hscript.IHScriptCustomBehaviour;
+import hscript.utils.UnsafeReflect;
 
 import openfl.display.BitmapData;
 import openfl.display.Shader;
@@ -102,7 +103,7 @@ class FunkinShader extends FlxRuntimeShader implements IHScriptCustomBehaviour {
 	public function hset(name:String, val:Dynamic):Dynamic {
 		final setFuncName = 'set_$name';
 		if (__instanceHasField(setFuncName)) {
-			return Reflect.callMethod(this, Reflect.field(this, setFuncName), [val]);
+			return UnsafeReflect.callMethodSafe(this, Reflect.field(this, setFuncName), [val]);
 		}
 		else if (__thisHasField(name)) {
 			Reflect.setProperty(this, name, val);
@@ -183,99 +184,6 @@ class FunkinShader extends FlxRuntimeShader implements IHScriptCustomBehaviour {
 		onGLUpdate.dispatch();
 		super.__updateGL();
 	}
-
-	@:noCompletion private override function __initProgram(id:String):Void {
-		super.__initProgram(id);
-
-		final gl = __context == null ? null : __context.gl;
-		final glProgram = program == null ? null : program.__glProgram;
-		if (gl == null || glProgram == null) return;
-
-		if (gl.getProgramParameter(glProgram, gl.LINK_STATUS) == 0) {
-			__reportShaderCompileError(__glVertexSource, true);
-			__reportShaderCompileError(__glFragmentSource, false);
-
-			final linkLog = gl.getProgramInfoLog(glProgram);
-			if (linkLog != null && StringTools.trim(linkLog) != "")
-				__showShaderError('Unable to initialize the shader program\n$linkLog');
-		}
-	}
-
-	private function __reportShaderCompileError(source:String, isVertex:Bool):Void {
-		final gl = __context.gl;
-		final shader = gl.createShader(isVertex ? gl.VERTEX_SHADER : gl.FRAGMENT_SHADER);
-		gl.shaderSource(shader, source);
-		gl.compileShader(shader);
-
-		final compileStatus = gl.getShaderParameter(shader, gl.COMPILE_STATUS);
-		final shaderInfoLog = gl.getShaderInfoLog(shader);
-		gl.deleteShader(shader);
-
-		if (compileStatus != 0) return;
-
-		final name = isVertex ? (_vertexFilePath ?? "FunkinShader") : (_fragmentFilePath ?? "FunkinShader");
-
-		final messageBuf = new StringBuf();
-		messageBuf.add("Error compiling " + (isVertex ? "vertex" : "fragment") + " shader");
-		if (name != null && name.length > 0)
-			messageBuf.add(" (" + name + ")");
-		messageBuf.add("\n");
-
-		final errorPositions:Array<ShaderErrorPosition> = [];
-		var regex:EReg = null;
-		var tmp = shaderInfoLog;
-		if (shaderInfoLog != null && shaderInfoLog.indexOf(" : error ") != -1) {
-			regex = ERROR_REGEX_2;
-			while (regex.match(tmp)) {
-				errorPositions.push(new ShaderErrorPosition(regex.matched(2), regex.matched(1), regex.matched(4)));
-				tmp = regex.matchedRight();
-			}
-		} else if (shaderInfoLog != null && shaderInfoLog.indexOf("ERROR: ") != -1) {
-			regex = ERROR_REGEX;
-			while (regex.match(tmp)) {
-				errorPositions.push(new ShaderErrorPosition(regex.matched(2), regex.matched(1), regex.matched(3)));
-				tmp = regex.matchedRight();
-			}
-		} else if (shaderInfoLog != null) {
-			regex = ERROR_POS_REGEX;
-			while (regex.match(tmp)) {
-				errorPositions.push(new ShaderErrorPosition(regex.matched(2), regex.matched(1), regex.matched(3)));
-				tmp = regex.matchedRight();
-			}
-		}
-
-		final splitSource = source.split("\n");
-		for (error in errorPositions) {
-			messageBuf.add("ERROR: Line: " + error.line);
-			if (error.column > 0)
-				messageBuf.add(", Column: " + error.column);
-			messageBuf.add(", " + error.message);
-			if (error.line > 0 && error.line <= splitSource.length) {
-				messageBuf.add("\nLine: ");
-				messageBuf.add(StringTools.trim(splitSource[error.line - 1]));
-			}
-			messageBuf.add("\n\n");
-		}
-
-		if (errorPositions.length > 0)
-			messageBuf.add("Raw shader info log:\n");
-		messageBuf.add(shaderInfoLog);
-		messageBuf.add("\n");
-		messageBuf.add(source);
-
-		__showShaderError(messageBuf.toString());
-	}
-
-	private function __showShaderError(message:String):Void {
-		#if mobile
-		funkin.backend.utils.NativeAPI.showMessageBox("Shader Compile Error!", message, MSG_ERROR);
-		#end
-		Log.error(message);
-	}
-
-	private static var ERROR_POS_REGEX = ~/(\d+):(\d+): (.*)/g;
-	private static var ERROR_REGEX = ~/ERROR: (\d+):(\d+): (.*)/g;
-	private static var ERROR_REGEX_2 = ~/(\d+)\((\d+)\) : error ([^:]+): (.*)/g;
 
 	override function __createAssembler():Void {
 		__glSourceAssembler = new FunkinShaderSourceAssembler(this);
@@ -390,18 +298,6 @@ class ShaderTypeException extends Exception {
 		this.want = want;
 		this.name = name;
 		super('ShaderTypeException - Tried to set the shader uniform "${name}" as a ${Type.getClassName(has)}, but the shader uniform is a ${Std.string(want)}.');
-	}
-}
-
-class ShaderErrorPosition {
-	public var column:Int;
-	public var line:Int;
-	public var message:String;
-
-	public function new(line:String, column:String, message:String) {
-		this.line = Std.parseInt(line);
-		this.column = Std.parseInt(column);
-		this.message = message;
 	}
 }
 
