@@ -101,6 +101,12 @@ class Main extends Sprite
 
 		addChild(game = new FunkinGame(gameWidth, gameHeight, MainState, Options.framerate, Options.framerate, skipSplash, startFullscreen));
 
+		#if (cpp && HXCPP_GC_YIELDPOINT)
+		Lib.application.onFrameEnd.add(function() {
+			untyped __cpp__("__hxcpp_gc_yieldpoint()");
+		});
+		#end
+
 		#if android FlxG.android.preventDefaultKeys = [BACK]; #end
 		
 		#if !web

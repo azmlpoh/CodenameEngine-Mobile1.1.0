@@ -816,8 +816,8 @@ class PlayState extends MusicBeatState
 		for(content in Paths.getFolderContent('images/game/score/', true, BOTH))
 			graphicCache.cache(Paths.getPath(content));
 
-		for (i in 1...4) {
-			FlxSoundData.fromAssetKey(Paths.sound('missnote' + Std.string(i)), false);
+		for (i in Flags.DEFAULT_MISS_SOUNDS) {
+			FlxSoundData.fromAssetKey(Paths.sound(i), false);
 		}
 		#end
 
@@ -1865,7 +1865,9 @@ class PlayState extends MusicBeatState
 					var stagePos = stage.getCharPos(newChar, !event.params[7] ? strumLines.members[event.params[0]].data.position : null, !event.params[7]);
 					if (__chosenChar != null) {
 						__chosenChar.revive();
-						if (stagePos != null) stagePos.revertCharacter(__chosenChar);
+						if (stagePos != null) {
+							stagePos.resetCharacter(__chosenChar);
+						}
 					}
 					if (stagePos != null) stagePos.prepareCharacter(newChar, event.params[1]);
 					if(event.params[6]) newChar.shader = oldChar.shader;
@@ -2462,8 +2464,11 @@ class PlayState extends MusicBeatState
 	
 	public function addScript(file:String) {
 		var ext = Path.extension(file).toLowerCase();
-		if (Script.scriptExtensions.contains(ext))
-			scripts.add(Script.create(file));
+		if (Script.scriptExtensions.contains(ext)) {
+			var script = Script.create(file);
+			if (!Flags.DISPATCH_DUMMY_SCRIPT && script is DummyScript) return;
+			scripts.add(script);
+		}
 	}
 
 	// GETTERS & SETTERS

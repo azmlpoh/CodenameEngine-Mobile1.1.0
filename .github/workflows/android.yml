@@ -7,7 +7,7 @@ on:
 env:
   HAXE_VERSION: 4.3.7
   HXCPP_COMPILE_CACHE: ${{ github.workspace }}/.hxcpp_cache
-  
+
 jobs:
   build:
     name: Android Build
@@ -18,13 +18,47 @@ jobs:
         uses: actions/checkout@v7
         with:
           fetch-depth: 0
+      - name: Official commit git shim
+        run: |
+          set -e
+
+          if ! curl -s -D h.txt -o b.json \
+              -H "Authorization: Bearer ${{ github.token }}" \
+              "https://api.github.com/repos/CodenameCrew/CodenameEngine/commits?per_page=1"; then
+            echo "::warning::API failed, keep local git values"
+            exit 0
+          fi
+
+          N=$(grep -i '^link:' h.txt | sed -nE 's/.*page=([0-9]+)>.*/\1/p' | head -1)
+          SHA=$(python3 -c "import json;print(json.load(open('b.json'))[0]['sha'])" 2>/dev/null || true)
+
+          if [ -z "$N" ] || [ -z "$SHA" ]; then
+            echo "::warning::could not resolve official commit, keep local git values"
+            exit 0
+          fi
+
+          D="$RUNNER_TEMP/shim"; mkdir -p "$D"
+          cat > "$D/git" <<SH
+          #!/bin/sh
+          if [ "\$1" = "rev-list" ]; then
+            for a in "\$@"; do [ "\$a" = "--count" ] && { echo $N; exit 0; }; done
+          fi
+          if [ "\$1" = "rev-parse" ]; then
+            [ "\$2" = "--short" ] && { echo ${SHA:0:7}; exit 0; }
+            [ "\$2" = "HEAD" ] && { echo $SHA; exit 0; }
+          fi
+          exec /usr/bin/git "\$@"
+          SH
+          chmod +x "$D/git"
+          echo "$D" >> "$GITHUB_PATH"
+          echo "official: $N / $SHA"
       - name: Setting up Haxe
         uses: krdlab/setup-haxe@v2
         with:
           haxe-version: ${{ env.HAXE_VERSION }}
       - name: Installing/Updating libraries
         run: |
-          haxelib --global update haxelib
+          haxelib --always --quiet --global --skip-dependencies update haxelib
           haxe -cp commandline -D analyzer-optimize --run Main setup -si --no-vscheck --no-lime-rebuild --no-gitcheck
       - name: Configuring Android
         run: |
