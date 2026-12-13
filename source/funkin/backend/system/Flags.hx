@@ -74,6 +74,7 @@ class Flags {
 
 	public static var GAME_WIDTH:Int = 1280;
 	public static var GAME_HEIGHT:Int = 720;
+	public static var GAME_TRANSPARENT:Bool = false;
 
 	/**
 	 * Preferred file extensions for the game's audio files.
@@ -90,8 +91,7 @@ class Flags {
 	 *
 	 * Compile with `-D NO_ASTC` to ignore compressed textures entirely.
 	 */
-	public static var IMAGE_EXTS:Array<String> = ["png", "jpg", "jpeg"#if !NO_ASTC, "astc"#end];
-
+	public static var IMAGE_EXTS:Array<String> = ["png", "jpg", "jpeg", "bmp", "dib", "svg", "gif", "webp"#if !NO_ASTC, "astc"#end];
 
 	// DEPRECATED (Remove these later probably 5 API VERSION)
 	@:lazy public static var SOUND_EXT:Null<String> = null;
@@ -175,6 +175,7 @@ class Flags {
 	public static var DEFAULT_NOTE_SCALE:Float = 0.7;
 	public static var DEFAULT_MODCHART_HOLD_SUBDIVISIONS:Int = 4;
 
+	public static var LEGACY_SUSTAIN_LENGTH:Null<Bool> = null;
 	public static var SUSTAINS_AS_ONE_NOTE:Null<Bool> = null;
 
 	public static var USE_LEGACY_CENTER_CAM:Null<Bool> = null;
@@ -392,6 +393,7 @@ class Flags {
 			#end
 		}
 
+		if (LEGACY_SUSTAIN_LENGTH == null) LEGACY_SUSTAIN_LENGTH = MOD_API_VERSION < 2;
 		if (USE_LEGACY_TIMING == null) USE_LEGACY_TIMING = MOD_API_VERSION < 2;
 		if (SUSTAINS_AS_ONE_NOTE == null) SUSTAINS_AS_ONE_NOTE = MOD_API_VERSION >= 2;
 		if (DEFAULT_SOUND_TIME_SCALED_PITCH == null) DEFAULT_SOUND_TIME_SCALED_PITCH = MOD_API_VERSION >= 2;
@@ -402,6 +404,8 @@ class Flags {
 
 		flixel.sound.FlxSound.defaultTimeScaledPitch = cast DEFAULT_SOUND_TIME_SCALED_PITCH;
 		flixel.addons.effects.FlxTrail.defaultDelayBackwardCompatibility = cast USE_FLXTRAIL_FRAMES;
+
+		FlxG.stage.color = GAME_TRANSPARENT ? null : 0;
 
 		if (SOUND_EXT == null) SOUND_EXT = SOUND_EXTS[0]; else SOUND_EXTS = [SOUND_EXT];
 		if (VIDEO_EXT == null) VIDEO_EXT = VIDEO_EXTS[0]; else VIDEO_EXTS = [VIDEO_EXT];
