@@ -7,10 +7,11 @@ on:
 env:
   HAXE_VERSION: 4.3.7
   HXCPP_COMPILE_CACHE: ${{ github.workspace }}/.hxcpp_cache
+  HXCPP_OPTIMIZE_LINK: 1
 
 jobs:
-  build:
-    name: Android Build
+  x64_build:
+    name: Android x64 Build
     permissions: write-all
     runs-on: macos-26
     steps:
@@ -59,7 +60,7 @@ jobs:
       - name: Installing/Updating libraries
         run: |
           haxelib --always --quiet --global --skip-dependencies update haxelib
-          haxe -cp commandline -D analyzer-optimize --run Main setup -si --no-vscheck --no-lime-rebuild --no-gitcheck
+          haxe -cp commandline -D analyzer-optimize --run Main setup -si --no-vscheck --no-gitcheck
       - name: Configuring Android
         run: |
           haxelib run lime config ANDROID_SDK $ANDROID_HOME
@@ -69,6 +70,11 @@ jobs:
       - name: Building the game
         run: |
           haxelib run lime build android -ONLY_ARM64 -final -DCOMPILE_EXPERIMENTAL
+      - name: Adding packaging files
+        shell: bash
+        run: |
+          mkdir -p export/release/android/bin/
+          cp LICENSE NOTICE export/release/android/bin/
       - name: Uploading artifact (entire build)
         uses: actions/upload-artifact@v7
         with:

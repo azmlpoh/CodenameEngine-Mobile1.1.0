@@ -22,7 +22,7 @@ import lime.utils.AssetType;
 class Flags {
 	// -- Codename's Addon Config --
 	@:bypass public static var addonFlags:Map<String, Dynamic> = [];
-	public static var CURRENT_API_VERSION:Int = 3;
+	public static var CURRENT_API_VERSION:Int = 4;
 
 	// -- Codename's ZipFolderLibrary Config --
 	public static var ALLOWED_ZIP_EXTENSIONS:Array<String> = ["zip"];
@@ -64,9 +64,17 @@ class Flags {
 
 	@:lazy public static var VERSION_MESSAGE:String = 'Codename Engine v$VERSION';
 
-	public static var REPO_NAME:String = "CodenameEngine";
 	public static var REPO_OWNER:String = "CodenameCrew";
-	public static var REPO_URL:String = 'https://github.com/$REPO_OWNER/$REPO_NAME';
+	public static var REPO_NAME:String = "CodenameEngine";
+	public static var REPO_URL(get, never):String;
+	public static function get_REPO_URL():String { return 'https://github.com/$REPO_OWNER/$REPO_NAME'; }
+
+	public static var UPDATER_REPO_OWNER:String = "CodenameCrew";
+	public static var UPDATER_REPO_NAME:String = "CodenameEngine";
+	
+	// -- Codename Engine's Release Asset File Names --
+	@:lazy public static var UPDATER_VERSION_TAG:String = 'v${Application.current.meta.get('version')}';
+	public static var UPDATER_FILE_NAME:String = "update";
 
 	@:lazy public static var PATHS_CASE_SENSITIVE_FIX:Null<Bool> = null;
 	@:lazy public static var PATHS_CACHE_LIFETIME:Null<Int> = null;
@@ -91,7 +99,7 @@ class Flags {
 	 *
 	 * Compile with `-D NO_ASTC` to ignore compressed textures entirely.
 	 */
-	public static var IMAGE_EXTS:Array<String> = ["png", "jpg", "jpeg", "bmp", "dib", "svg", "gif", "webp"#if !NO_ASTC, "astc"#end];
+	public static var IMAGE_EXTS:Array<String> = ["png", "jpg", "jpeg", "bmp", "svg", "gif", "webp"#if !NO_ASTC, "astc"#end];
 
 	// DEPRECATED (Remove these later probably 5 API VERSION)
 	@:lazy public static var SOUND_EXT:Null<String> = null;
@@ -180,6 +188,7 @@ class Flags {
 
 	public static var USE_LEGACY_CENTER_CAM:Null<Bool> = null;
 	public static var USE_LEGACY_FLXANIMATE_STAGE_MATRIX:Null<Bool> = null;
+	public static var USE_LEGACY_CAMERA_CANVAS_MATRIX:Null<Bool> = null;
 
 	public static var CHANGE_WINDOW_TITLE_PLAYSTATE:Bool = true;
 
@@ -401,9 +410,11 @@ class Flags {
 		if (USE_FLXTRAIL_FRAMES == null) USE_FLXTRAIL_FRAMES = MOD_API_VERSION < 2;
 		if (USE_LEGACY_CENTER_CAM == null) USE_LEGACY_CENTER_CAM = MOD_API_VERSION < 3;
 		if (USE_LEGACY_FLXANIMATE_STAGE_MATRIX == null) USE_LEGACY_FLXANIMATE_STAGE_MATRIX = MOD_API_VERSION < 3;
+		if (USE_LEGACY_CAMERA_CANVAS_MATRIX == null) USE_LEGACY_CAMERA_CANVAS_MATRIX = MOD_API_VERSION < 4;
 
 		flixel.sound.FlxSound.defaultTimeScaledPitch = cast DEFAULT_SOUND_TIME_SCALED_PITCH;
 		flixel.addons.effects.FlxTrail.defaultDelayBackwardCompatibility = cast USE_FLXTRAIL_FRAMES;
+		flixel.FlxCamera.defaultLegacyCanvasMatrix = cast USE_LEGACY_CAMERA_CANVAS_MATRIX;
 
 		FlxG.stage.color = GAME_TRANSPARENT ? null : 0;
 

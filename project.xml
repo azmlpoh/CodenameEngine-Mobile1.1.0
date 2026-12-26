@@ -22,12 +22,12 @@
 	<define name="DARK_MODE_WINDOW"/>
 
 	<!-- Should it checks for updates? -->
-	<define name="UPDATE_CHECKING" if="desktop" unless="hl || debug || COMPILE_EXPERIMENTAL || TEST_BUILD"/>
+	<define name="UPDATE_CHECKING" if="desktop" unless="hl || debug || TEST_BUILD"/>
 
 	<section if="cpp">
 		<!-- Compile With Discord Rich Presence -->
 		<!-- TODO: Update Discord RPC Library & Rewrite DiscordUtil -->
-		<!-- NOTE before v1.1.0 release: PLEASE DO THIS ABOVE -->
+		<!-- NOTE before v1.2.0 release: PLEASE DO THIS ABOVE -->
 		<define name="DISCORD_RPC" if="desktop"/>
 
 		<!-- Compile with video support (hxvlc) -->
@@ -122,6 +122,7 @@
 
 	<!-- ____________________________ Window Settings ___________________________ -->
 
+	<!-- Remove color-depth="32" and transparent="true" if you are not planning to use window per-pixel transparency -->
 	<window hardware="true" color-depth="32" transparent="true" fps="0" orientation="landscape"/>
 	<window unless="desktop" width="0" height="0" vsync="true" fullscreen="true"/>
 	<window if="desktop" type="opengl" width="1280" height="720" fullscreen="false" resizable="true" vsync="false" allowHighDPI="true"/>   
@@ -176,8 +177,6 @@
 	<library name="assets"    preload="true"  if="PRELOAD_ALL"/>
 	<library name="assets"    preload="false" if="NO_PRELOAD_ALL"/>
 
-	<assets path="art/mac_crash_guide.txt" rename="IF IT CRASHES AT STARTUP.txt" type="text" if="mac" />
-	
 	<section unless="TEST_BUILD">
 		<assets path="assets/"    rename="assets"	exclude="*.ogg" if="web"/>
 		<assets path="assets/"    rename="assets"	exclude="*.mp3" unless="web"/>
@@ -241,13 +240,8 @@
 	<!--<haxedef name="HXCPP_CLANG"/>-->
 	<!--<haxedef name="HXCPP_MSVC"/>-->
 	<haxedef name="HXCPP_GC_BLOCK_16K"/>
-	<!-- It should be good to use now (maybe? I've tested quite a few scenarios, and it should be fine.). -->
-	<haxedef name="HXCPP_GC_GENERATIONAL"/>
-	<!-- Requires the hxcpp fork that exports __hxcpp_gc_yieldpoint -->
-	<haxedef name="HXCPP_GC_YIELDPOINT" if="cpp"/>
-	<!-- This seems to causes more harm, but to be fair, its mostly because of text rendering -->
-	<!-- This is really important to fix honestly, try to get cairo text rendering not memory leak in the future -->
-	<!--<haxedef name="HXCPP_GC_DYNAMIC_SIZE"/>-->
+	<!-- Reduces GC Overhead, fast bump allocation -->
+	<haxedef name="HXCPP_GC_NURSERY"/>
 	<haxedef name="HXCPP_CHECK_POINTER"/>
 	<haxedef name="HXCPP_STACK_LINE"/>
 	<haxedef name="HXCPP_STACK_TRACE"/>
