@@ -386,13 +386,11 @@ final class Conductor
 
 		__receiversToUpdateI = 0;
 		while (state != null) {
-			if (state is IBeatCancellableReceiver) {
-				var st:IBeatCancellableReceiver = cast state;
-				if (st.cancelConductorUpdate) return;
-				if (__updatedReceivers.get(st) == null) __receiversSeen.push(st);
-				__updatedReceivers.set(st, ticks);
-			}
-			else if (state is IBeatReceiver) {
+			if (state is IBeatReceiver) {
+				if (state is IBeatCancellableReceiver) {
+					if ((cast(state, IBeatCancellableReceiver)).cancelConductorUpdate) return;
+				}
+
 				var st:IBeatReceiver = cast state;
 				if (state.subState == null || state.persistentUpdate) __receiversToUpdate[__receiversToUpdateI++] = st;
 				if (__updatedReceivers.get(st) == null) __receiversSeen.push(st);
