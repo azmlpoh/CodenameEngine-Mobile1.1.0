@@ -187,9 +187,6 @@ final class Conductor
 	/**
 	 * Array of all BPM changes that have been mapped.
 	 */
-	// Must start empty instead of null: the getters compare `bpmChangeMap.length` and the
-	// framerate overlay reads Conductor.bpm every frame, including before any song (and
-	// while the crash/fallback screen is up), which would otherwise NRE on null.
 	public static var bpmChangeMap:Array<BPMChangeEvent> = [];
 
 	/**
@@ -386,11 +383,14 @@ final class Conductor
 
 		__receiversToUpdateI = 0;
 		while (state != null) {
-			if (state is IBeatReceiver) {
-				if (state is IBeatCancellableReceiver) {
-					if ((cast(state, IBeatCancellableReceiver)).cancelConductorUpdate) return;
-				}
-
+			if (state is IBeatCancellableReceiver) {
+				var st:IBeatCancellableReceiver = cast state;
+				if (st.cancelConductorUpdate) return;
+				else if (state.subState == null || state.persistentUpdate) __receiversToUpdate[__receiversToUpdateI++] = st;
+				if (__updatedReceivers.get(st) == null) __receiversSeen.push(st);
+				__updatedReceivers.set(st, ticks);
+			}
+			else if (state is IBeatReceiver) {
 				var st:IBeatReceiver = cast state;
 				if (state.subState == null || state.persistentUpdate) __receiversToUpdate[__receiversToUpdateI++] = st;
 				if (__updatedReceivers.get(st) == null) __receiversSeen.push(st);
