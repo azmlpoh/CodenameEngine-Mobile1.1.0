@@ -76,7 +76,7 @@ class UIState extends MusicBeatState {
 
 	public function isOverlapping(spr:UISprite, rect:FlxRect) {
 		for(camera in spr.__lastDrawCameras) {
-			var pos = FlxG.mouse.getScreenPosition(camera, __point);
+			var pos = FlxG.mouse.getViewPosition(camera, __point);
 			__rect.copyFrom(rect);
 
 			__rect.x = __rect.x - camera.scroll.x * spr.scrollFactor.x;
