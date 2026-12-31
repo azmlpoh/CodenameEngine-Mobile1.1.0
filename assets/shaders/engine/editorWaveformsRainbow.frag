@@ -36,9 +36,18 @@ float getAmplitude(float x) {
 	else if (channel < 2.0) return pixel.g * volume;
 	else return pixel.b * volume;
 	#else
-	int i = int(x);
-	int pixelID = i / 3;
-	return texelFetch(waveformTexture, ivec2(mod(pixelID, waveformSize.x), pixelID / waveformSize.x), 0)[i - pixelID * 3] * volume;
+	if (x < 0.0) return 0.0;
+
+	uint width = uint(waveformSize.x);
+
+	uint i = uint(x);
+	uint pixelID = uint(x / 3.0);
+	ivec2 coord = ivec2(int((pixelID % width)), int(pixelID / width));
+	if (coord.x >= int(waveformSize.x) || coord.y >= int(waveformSize.y)) return 0.0;
+
+	int channel = int(x) - int(pixelID) * 3;
+	vec4 pixel = texelFetch(waveformTexture, coord, 0);
+	return (channel == 0 ? pixel.r : (channel == 1 ? pixel.g : pixel.b)) * volume;
 	#endif
 }
 

@@ -1,5 +1,8 @@
 name: Android Builds
 
+permissions:
+  contents: read
+
 on:
   #push:
   workflow_dispatch:
@@ -12,7 +15,6 @@ env:
 jobs:
   x64_build:
     name: Android x64 Build
-    permissions: write-all
     runs-on: macos-26
     steps:
       - name: Pulling the new commit
