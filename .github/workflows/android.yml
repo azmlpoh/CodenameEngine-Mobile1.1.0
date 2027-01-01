@@ -6,12 +6,25 @@ permissions:
 on:
   #push:
   workflow_dispatch:
+    inputs:
+      release:
+        description: "Release kind of build?"
+        type: boolean
+        default: false
+      commit:
+        description: "Override official commit SHA (leave empty to use official)"
+        type: string
+        default: ""
   workflow_call:
     inputs:
       release:
         description: "Release kind of build?"
         type: boolean
         default: false
+      commit:
+        description: "Override official commit SHA (leave empty to use official)"
+        type: string
+        default: ""
 
 env:
   HAXE_VERSION: 4.3.7
@@ -28,21 +41,49 @@ jobs:
         with:
           fetch-depth: 0
       - name: Official commit git shim
+        env:
+          USER_SHA: ${{ inputs.commit }}
         run: |
           set -e
 
-          if ! curl -s -D h.txt -o b.json \
-              -H "Authorization: Bearer ${{ github.token }}" \
-              "https://api.github.com/repos/CodenameCrew/CodenameEngine/commits?per_page=1"; then
-            echo "::warning::API failed, keep local git values"
-            exit 0
+          N=""
+          SHA=""
+
+          if [ -n "$USER_SHA" ]; then
+            # Resolve this input against the checked-out branch, not the official repo.
+            SHA=$(/usr/bin/git rev-parse --verify "${USER_SHA}^{commit}" 2>/dev/null || true)
+            if [ -z "$SHA" ]; then
+              echo "::error::Commit '$USER_SHA' was not found in this repository."
+              exit 1
+            fi
+
+            if ! /usr/bin/git merge-base --is-ancestor "$SHA" HEAD; then
+              echo "::error::Commit '$USER_SHA' is not in the current branch history."
+              exit 1
+            fi
+
+            N=$(/usr/bin/git rev-list --count "$SHA")
+            echo "::notice::Using branch commit $SHA (commit count: $N)"
+          else
+            if ! curl -s -D h.txt -o b.json \
+                -H "Authorization: Bearer ${{ github.token }}" \
+                "https://api.github.com/repos/CodenameCrew/CodenameEngine/commits?per_page=1"; then
+              echo "::warning::API failed, keep local git values"
+              exit 0
+            fi
+
+            N=$(grep -i '^link:' h.txt | sed -nE 's/.*page=([0-9]+)>.*/\1/p' | head -1)
+            SHA=$(python3 -c "import json;print(json.load(open('b.json'))[0]['sha'])" 2>/dev/null || true)
+
+            if [ -z "$N" ] || [ -z "$SHA" ]; then
+              echo "::warning::could not resolve official commit, keep local git values"
+              exit 0
+            fi
+            echo "::notice::Using official commit $SHA (commit count: $N)"
           fi
 
-          N=$(grep -i '^link:' h.txt | sed -nE 's/.*page=([0-9]+)>.*/\1/p' | head -1)
-          SHA=$(python3 -c "import json;print(json.load(open('b.json'))[0]['sha'])" 2>/dev/null || true)
-
           if [ -z "$N" ] || [ -z "$SHA" ]; then
-            echo "::warning::could not resolve official commit, keep local git values"
+            echo "::warning::could not resolve commit, keep local git values"
             exit 0
           fi
 
