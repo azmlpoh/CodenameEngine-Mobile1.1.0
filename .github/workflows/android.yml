@@ -6,6 +6,12 @@ permissions:
 on:
   #push:
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      release:
+        description: "Release kind of build?"
+        type: boolean
+        default: false
 
 env:
   HAXE_VERSION: 4.3.7
@@ -71,7 +77,7 @@ jobs:
           haxelib run lime config ANDROID_SETUP true
       - name: Building the game
         run: |
-          haxelib run lime build android -ONLY_ARM64 -final -DCOMPILE_EXPERIMENTAL
+          haxelib run lime build android -ONLY_ARM64 -final ${{ inputs.release != true && '-DCOMPILE_EXPERIMENTAL' || '' }}
       - name: Adding packaging files
         shell: bash
         run: |

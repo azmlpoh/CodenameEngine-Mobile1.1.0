@@ -1538,6 +1538,12 @@ class PlayState extends MusicBeatState
 			}
 		}
 
+		if (Flags.RECENTER_SCORE_TEXTS) {
+			final half = (missesTxt.fieldWidth - missesTxt.textField.textWidth) * 0.5 - 12;
+			accuracyTxt.x = healthBarBG.x + 50 - Math.max(0, accuracyTxt.textField.textWidth - half);
+			scoreTxt.x = healthBarBG.x + 50 + Math.max(0, scoreTxt.textField.textWidth - half);
+		}
+
 		ratingStuffValid = true;
 	}
 
@@ -1562,7 +1568,7 @@ class PlayState extends MusicBeatState
 			var beat = Conductor.getBeats(camZoomingEvery, camZoomingInterval, camZoomingOffset);
 			if (camZoomingLastBeat != beat) {
 				camZoomingLastBeat = beat;
-				
+
 				doBopZoom();
 			}
 		}
@@ -1594,7 +1600,7 @@ class PlayState extends MusicBeatState
 		if (generatedMusic)
 			moveCamera();
 
-		if (camZooming) 
+		if (camZooming)
 			updateCamZoom();
 
 		// RESET = Quick Game Over Screen
@@ -1893,7 +1899,7 @@ class PlayState extends MusicBeatState
 					if (Flags.CHARACTER_CHANGE_FULL_CACHE) {
 						if (newChar.__swappedLeftRightAnims)
 							newChar.swapLeftRightAnimations();
-						if (newChar.isPlayer) 
+						if (newChar.isPlayer)
 							newChar.flipX = !newChar.__baseFlipped;
 
 						newChar.isPlayer = oldChar.isPlayer;
@@ -1927,8 +1933,10 @@ class PlayState extends MusicBeatState
 					switch(event.params[0]){
 						case 0:
 							iconP2.setIcon(dad.getIcon());
+							iconP2.y = healthBar.y - (iconP2.height / 2);
 						case 1:
 							iconP1.setIcon(bf.getIcon());
+							iconP1.y = healthBar.y - (iconP1.height / 2);
 					}
 					var leftColor:Int = dad != null && dad.iconColor != null && Options.colorHealthBar ? dad.iconColor : (opponentMode ? 0xFF66FF33 : 0xFFFF0000);
 					var rightColor:Int = boyfriend != null && boyfriend.iconColor != null && Options.colorHealthBar ? boyfriend.iconColor : (opponentMode ? 0xFFFF0000 : 0xFF66FF33); // switch the colors
@@ -2265,7 +2273,7 @@ class PlayState extends MusicBeatState
 
 				if (event.charsComboAnim && event.player && combo > 0) {
 					var comboAnim:String = 'combo$combo';
-					
+
 					for (sl in strumLines.members) for (c in sl.characters) {
 						if (c.hasAnim(comboAnim)) c.playAnim(comboAnim, true);
 					}
@@ -2408,7 +2416,7 @@ class PlayState extends MusicBeatState
 				if (event.cancelled || !event.displayNumbers) { // TODO: Find a better way for this?
 					event.numberSprite.kill();
 					continue;
-				}				
+				}
 
 				var hasEvent:Bool = evt != null;
 
@@ -2476,7 +2484,7 @@ class PlayState extends MusicBeatState
 
 		scripts.callOne("beatHit", curBeat);
 	}
-	
+
 	public function addScript(file:String) {
 		var ext = Path.extension(file).toLowerCase();
 		if (Script.scriptExtensions.contains(ext)) {

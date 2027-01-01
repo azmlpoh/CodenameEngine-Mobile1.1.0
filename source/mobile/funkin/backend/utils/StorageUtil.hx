@@ -111,7 +111,7 @@ class StorageUtil
 enum abstract StorageType(String) from String to String
 {
 	final forcedPath = '/storage/emulated/0/';
-	final packageNameLocal = 'com.yoshman29.codenameengine';
+	final packageNameLocal = 'com.codenamecrew.codenameengine';
 	final fileLocal = 'CodenameEngine';
 
 	var EXTERNAL_DATA = "EXTERNAL_DATA";
