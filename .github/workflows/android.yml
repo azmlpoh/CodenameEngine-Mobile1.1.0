@@ -50,41 +50,30 @@ jobs:
           SHA=""
 
           if [ -n "$USER_SHA" ]; then
-            # Resolve this input against the checked-out branch, not the official repo.
-            SHA=$(/usr/bin/git rev-parse --verify "${USER_SHA}^{commit}" 2>/dev/null || true)
-            if [ -z "$SHA" ]; then
-              echo "::error::Commit '$USER_SHA' was not found in this repository."
-              exit 1
-            fi
-
-            if ! /usr/bin/git merge-base --is-ancestor "$SHA" HEAD; then
-              echo "::error::Commit '$USER_SHA' is not in the current branch history."
-              exit 1
-            fi
-
-            N=$(/usr/bin/git rev-list --count "$SHA")
-            echo "::notice::Using branch commit $SHA (commit count: $N)"
+            QUERY="?sha=${USER_SHA}&per_page=1"
           else
-            if ! curl -s -D h.txt -o b.json \
-                -H "Authorization: Bearer ${{ github.token }}" \
-                "https://api.github.com/repos/CodenameCrew/CodenameEngine/commits?per_page=1"; then
-              echo "::warning::API failed, keep local git values"
-              exit 0
-            fi
-
-            N=$(grep -i '^link:' h.txt | sed -nE 's/.*page=([0-9]+)>.*/\1/p' | head -1)
-            SHA=$(python3 -c "import json;print(json.load(open('b.json'))[0]['sha'])" 2>/dev/null || true)
-
-            if [ -z "$N" ] || [ -z "$SHA" ]; then
-              echo "::warning::could not resolve official commit, keep local git values"
-              exit 0
-            fi
-            echo "::notice::Using official commit $SHA (commit count: $N)"
+            QUERY="?per_page=1"
           fi
 
+          if ! curl -sS -D h.txt -o b.json \
+              -H "Authorization: Bearer ${{ github.token }}" \
+              "https://api.github.com/repos/CodenameCrew/CodenameEngine/commits${QUERY}"; then
+            echo "::error::Failed to query CodenameCrew/CodenameEngine."
+            exit 1
+          fi
+
+          N=$(grep -i '^link:' h.txt | sed -nE 's/.*page=([0-9]+)>.*/\1/p' | head -1)
+          SHA=$(python3 -c "import json;print(json.load(open('b.json'))[0]['sha'])" 2>/dev/null || true)
+
           if [ -z "$N" ] || [ -z "$SHA" ]; then
-            echo "::warning::could not resolve commit, keep local git values"
-            exit 0
+            echo "::error::Could not resolve commit in CodenameCrew/CodenameEngine."
+            exit 1
+          fi
+
+          if [ -n "$USER_SHA" ]; then
+            echo "::notice::Using official commit $SHA (commit count: $N)"
+          else
+            echo "::notice::Using official HEAD $SHA (commit count: $N)"
           fi
 
           D="$RUNNER_TEMP/shim"; mkdir -p "$D"
