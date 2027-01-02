@@ -1166,7 +1166,7 @@ class PlayState extends MusicBeatState
 
 	public override function destroy() {
 		var notNull = stage != null;
-		if (notNull) PlayState.instance.gameAndCharsCall("onStageDestroy", [stage]);
+		if (notNull) gameAndCharsCall("onStageDestroy", [stage]);
 		scripts.call("destroy");
 		
 		#if mobile lime.system.System.allowScreenTimeout = Options.screenTimeOut; #end
