@@ -104,9 +104,6 @@ jobs:
           haxelib run lime config ANDROID_NDK_ROOT $ANDROID_NDK_LATEST_HOME
           haxelib run lime config JAVA_HOME $JAVA_HOME_21_arm64
           haxelib run lime config ANDROID_SETUP true
-      - name: Fix OpenFL
-        run: |
-          sed -i '' 's/bgraExtension = bgraExtension = /bgraExtension = /' .haxelib/openfl/git/src/openfl/display3D/Context3D.hx
       - name: Building the game
         run: |
           haxelib run lime build android -ONLY_ARM64 -final ${{ inputs.release != true && '-DCOMPILE_EXPERIMENTAL' || '' }}
