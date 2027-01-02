@@ -120,7 +120,7 @@ class AsyncUpdater {
 
 	public static var target(get, never):String;
 	public static function get_target():String {
-		var target:String = #if windows "windows" #elseif mac "mac" #elseif linux "linux" #end;
+		var target:String = #if windows "windows" #elseif mac "mac" #elseif linux "linux" #elseif android "android" #else "linux" #end;
 		#if (!mac && HXCPP_ARM64)  // mac doesnt need the arm64 one as it has the universal one  - Nex
 		return '$target-arm64';
 		#else
